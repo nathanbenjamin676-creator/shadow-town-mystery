@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shadow Town Mystery</title>
+
+<style>
+
+body{
+background:#0f0f0f;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+button{
+padding:10px;
+margin:5px;
+font-size:16px;
+cursor:pointer;
+}
+
+.section{
+margin-top:30px;
+}
+
+.player{
+margin:5px;
+}
+
+#story{
+margin-top:20px;
+font-style:italic;
+color:#ffcccb;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Shadow Town Mystery</h1>
+
+<h3>Host Setup</h3>
+
+<div class="section">
+
+<input type="text" id="playerInput" placeholder="Enter player name">
+
+<button onclick="addPlayer()">Add Player</button>
+
+<div id="playerList"></div>
+
+</div>
+
+<div class="section">
+
+<button onclick="startGame()">Host: Start Game</button>
+
+</div>
+
+<h2 id="rolesTitle"></h2>
+
+<div id="roles"></div>
+
+<div class="section">
+
+<h2>Host Controls</h2>
+
+<button onclick="startVoting()">Start Voting</button>
+
+<button onclick="announceDeath()">Reveal Night Death</button>
+
+</div>
+
+<div class="section">
+
+<h2>Voting Area</h2>
+
+<div id="votingArea"></div>
+
+<button onclick="showVoteResults()">Reveal Most Voted</button>
+
+</div>
+
+<div id="results"></div>
+
+<div id="story"></div>
+
+<script>
+
+let players=[]
+let roles={}
+let votes={}
+
+let roleList=[
+"Murderer",
+"Sheriff",
+"Doctor",
+"Detective",
+"Guardian",
+"Spy",
+"Civilian",
+"Civilian"
+]
+
+let deathStories=[
+
+"The town woke up to a scream echoing through the streets. A body was discovered near the old fountain.",
+
+"A villager went missing during the night. Their footprints ended suddenly in the forest.",
+
+"In the morning light, someone was found lying beside the marketplace.",
+
+"The church bells rang as townspeople discovered a lifeless body near the town gate.",
+
+"A lantern was still burning beside the victim when the body was discovered.",
+
+"Someone noticed a door left open… inside, tragedy had struck."
+
+]
+
+function addPlayer(){
+
+let name=document.getElementById("playerInput").value
+
+if(name!=""){
+
+players.push(name)
+
+document.getElementById("playerList").innerHTML+=
+"<div class='player'>"+name+"</div>"
+
+document.getElementById("playerInput").value=""
+
+}
+
+}
+
+function shuffle(array){
+return array.sort(()=>(Math.random()-0.5))
+}
+
+function startGame(){
+
+let shuffledRoles=shuffle(roleList)
+
+let display=""
+
+players.forEach((p,i)=>{
+
+roles[p]=shuffledRoles[i%roleList.length]
+
+display+=p+" : "+roles[p]+"<br>"
+
+votes[p]=0
+
+})
+
+document.getElementById("rolesTitle").innerHTML="Roles Assigned"
+
+document.getElementById("roles").innerHTML=display
+
+}
+
+function startVoting(){
+
+let voteHTML=""
+
+players.forEach(p=>{
+
+voteHTML+=
+
+`<div class="player">\n
+${p}\n
+<button onclick="vote('${p}')">Vote</button>\n
+</div>`
+
+})
+
+document.getElementById("votingArea").innerHTML=voteHTML
+
+}
+
+function vote(player){
+votes[player]++
+
+alert("Vote cast for "+player)
+}
+
+function showVoteResults(){
+
+let highest=0
+let suspect=""
+
+for(let p in votes){
+
+if(votes[p]>highest){
+
+highest=votes[p]
+ suspect=p
+
+}
+
+}
+
+document.getElementById("results").innerHTML=
+"Most voted suspect: "+suspect+" (")+highest+" votes)"
+
+}
+
+function announceDeath(){
+
+let randomPlayer=players[Math.floor(Math.random()*players.length)]
+
+let story=deathStories[Math.floor(Math.random()*deathStories.length)]
+
+document.getElementById("story").innerHTML=
+"💀 "+randomPlayer+" has been found dead.<br><br>"+story
+
+}
+
+</script>
+
+</body>
+</html>
